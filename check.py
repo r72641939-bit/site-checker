@@ -3,7 +3,8 @@ import json
 import sys
 import requests
 
-TIMEOUT = 5
+TIMEOUT = 10
+HEADERS = {"User-Agent": "Mozilla/5.0 site-checker"}
 
 
 def read_sites(path="sites.txt"):
@@ -13,7 +14,7 @@ def read_sites(path="sites.txt"):
 
 def check(url):
     try:
-        r = requests.get(url, timeout=TIMEOUT)
+        r = requests.get(url, timeout=TIMEOUT, headers=HEADERS)
         ms = round(r.elapsed.total_seconds() * 1000)
         return {"url": url, "up": r.status_code < 400, "status": r.status_code, "ms": ms}
     except requests.exceptions.RequestException:
@@ -31,13 +32,14 @@ def main():
     if args.json:
         print(json.dumps(results, indent=2))
     else:
-        print(f"{'SITE':<45}{'STATE':<7}{'STATUS':<8}{'TIME (ms)'}")
-        print("-" * 70)
+        w = max(len(r["url"]) for r in results) + 3
+        print(f"{'SITE':<{w}}{'STATE':<7}{'STATUS':<8}{'TIME (ms)'}")
+        print("-" * (w + 24))
         for r in results:
             state = "UP" if r["up"] else "DOWN"
             status = r["status"] if r["status"] is not None else "-"
             ms = r["ms"] if r["ms"] is not None else "-"
-            print(f"{r['url']:<45}{state:<7}{str(status):<8}{ms}")
+            print(f"{r['url']:<{w}}{state:<7}{str(status):<8}{ms}")
 
     sys.exit(0 if all(r["up"] for r in results) else 1)
 

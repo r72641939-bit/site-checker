@@ -2,5 +2,5 @@ https://www.google.com
 https://www.github.com
 https://www.python.org
 https://www.wikipedia.org
-https://httpstat.us/404
+https://www.python.org/nope
 https://this-site-does-not-exist-12345.com
